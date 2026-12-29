@@ -1,4 +1,4 @@
-# Bloodware
+# ![Bloodware](docs/bloodware.png)
 
 Write ESP32-S3 apps in [Blood](https://github.com/anomalyco/blood). Edit [app/main.blood](app/main.blood), save, and run the **Bloodware • Flash current app** task in VS Code or Zed. The default program blinks the onboard RGB LED green once per second.
 
