@@ -1,0 +1,12 @@
+// A passive count only. No credentials or network connection required.
+pub fn setup() needs { Board } {
+    Board.number("Wi-Fi networks", Board.wifi_scan())
+    if Board.wifi_off() { Board.log("Radio off") }
+}
+
+pub fn tick(_ms: u32) needs { Board } {
+    if Board.every(0, 10000) {
+        Board.number("Wi-Fi networks", Board.wifi_scan())
+        if Board.wifi_off() { Board.log("Radio off") }
+    }
+}

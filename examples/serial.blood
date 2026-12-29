@@ -1,0 +1,14 @@
+// Type r, g, b or 0 in the serial monitor.
+pub fn setup() needs { Board } {
+    Board.log("r=red g=green b=blue 0=off")
+}
+
+pub fn tick(_ms: u32) needs { Board } {
+    match Board.serial_read() {
+        114 => Board.rgb(32, 0, 0)
+        103 => Board.rgb(0, 32, 0)
+        98 => Board.rgb(0, 0, 32)
+        48 => Board.rgb(0, 0, 0)
+        _ => ()
+    }
+}

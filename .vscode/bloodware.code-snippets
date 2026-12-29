@@ -1,0 +1,22 @@
+{
+  "RGB LED": {
+    "scope": "blood",
+    "prefix": "bwrgb",
+    "body": "Board.rgb(${1:0}, ${2:32}, ${3:0})"
+  },
+  "Periodic handler": {
+    "scope": "blood",
+    "prefix": "bwevery",
+    "body": ["if Board.every(${1:0}, ${2:1000}) {", "    ${3:Board.info()}", "}"]
+  },
+  "USB logging": {
+    "scope": "blood",
+    "prefix": "bwlog",
+    "body": "Board.log(\"${1:hello}\")"
+  },
+  "BLE advertising": {
+    "scope": "blood",
+    "prefix": "bwble",
+    "body": ["if Board.ble_begin(\"${1:Bloodware}\") && Board.ble_advertise(true) {", "    Board.log(\"BLE advertising\")", "}"]
+  }
+}

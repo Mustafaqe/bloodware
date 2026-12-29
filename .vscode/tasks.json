@@ -1,0 +1,160 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Bloodware • Doctor",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "doctor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Check",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "check"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Test",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Bloodware • Build",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Bloodware • Flash current app",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "flash"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Monitor USB",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "monitor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Back up 16 MiB flash",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "backup"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Build radio demo",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "build",
+        "radios"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Flash radio demo",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "flash",
+        "radios"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Flash diagnostics",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "flash",
+        "diagnostics"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Flash and monitor current app",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "run"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bloodware • Flash and verify self-test",
+      "type": "process",
+      "command": "${workspaceFolder}/bw",
+      "args": [
+        "selftest"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

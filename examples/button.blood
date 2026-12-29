@@ -1,0 +1,8 @@
+// The BOOT button pulls GPIO0 low. Press it after boot.
+pub fn setup() needs { Board } {
+    if Board.input(0, true) { Board.log("BOOT ready") }
+}
+
+pub fn tick(_ms: u32) needs { Board } {
+    if Board.read(0) == 0 { Board.rgb(0, 0, 48) } else { Board.rgb(0, 16, 0) }
+}

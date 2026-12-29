@@ -1,0 +1,21 @@
+pub fn setup() needs { Board } {
+    Board.info()
+    Board.log("Bloodware ready")
+}
+
+pub fn tick(ms: u32) needs { Board } {
+    Board.rgb(0, brightness(ms), 0)
+    if Board.every(0, 5000) { Board.info() }
+}
+
+priv fn brightness(ms: u32) -> u32 {
+    if ms % 1000 < 500 { 32 } else { 0 }
+}
+
+test "green blink transitions" {
+    assert brightness(0) == 32
+    assert brightness(499) == 32
+    assert brightness(500) == 0
+    assert brightness(999) == 0
+    assert brightness(1000) == 32
+}

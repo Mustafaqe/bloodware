@@ -1,0 +1,14 @@
+// Send one byte to the text characteristic to control blue brightness.
+pub fn setup() needs { Board } {
+    if Board.ble_begin("Bloodware") && Board.ble_advertise(true) {
+        Board.log("Waiting for BLE writes")
+    }
+}
+
+pub fn tick(_ms: u32) needs { Board } {
+    let packet = Vec.filled<u8>(20, 0)
+    if Board.ble_read(mut packet) > 0 {
+        Board.rgb(0, 0, packet[0].to_u32())
+        if Board.ble_notify("OK") { Board.log("Brightness updated") }
+    }
+}

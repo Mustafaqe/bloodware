@@ -1,0 +1,6 @@
+Package {
+    name: "bloodware"
+    ffi: Ffi {
+        symbols: ["bw_*"]
+    }
+}

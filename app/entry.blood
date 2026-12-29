@@ -1,0 +1,9 @@
+@export("bw_setup")
+pub fn start() needs { Board } {
+    setup()
+}
+
+@export("bw_tick")
+pub fn update(ms: u32) needs { Board } {
+    tick(ms)
+}

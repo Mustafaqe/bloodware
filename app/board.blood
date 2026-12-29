@@ -1,0 +1,93 @@
+// Bloodware's host interface. All byte slices are borrowed for one call.
+// Signed results use -1 for unavailable/error unless documented otherwise.
+pub extern service Board {
+    // Onboard LED, USB console and clock
+    fn rgb(red: u32, green: u32, blue: u32) = "bw_rgb"
+    fn log(message: [u8]) = "bw_log"
+    fn number(label: [u8], value: i32) = "bw_number"
+    fn serial_read() -> i32 = "bw_serial_read"
+    fn info() = "bw_info"
+    fn millis() -> u32 = "bw_millis"
+    fn micros() -> u32 = "bw_micros"
+    fn every(slot: u32, period_ms: u32) -> bool = "bw_every"
+    fn delay_ms(ms: u32) = "bw_delay_ms"
+    fn random() -> u32 = "bw_random"
+    fn temperature_mc() -> i32 = "bw_temperature_mc"
+    fn heap_free() -> u32 = "bw_heap_free"
+    fn psram_free() -> u32 = "bw_psram_free"
+    fn flash_size() -> u32 = "bw_flash_size"
+    fn cpu_mhz() -> u32 = "bw_cpu_mhz"
+    fn restart() = "bw_restart"
+    fn sleep_ms(ms: u32) -> bool = "bw_sleep_ms"
+    fn deep_sleep_ms(ms: u32) -> bool = "bw_deep_sleep_ms"
+
+    // GPIO, touch, ADC and PWM
+    fn input(pin: u32, pull_up: bool) -> bool = "bw_input"
+    fn read(pin: u32) -> i32 = "bw_read"
+    fn write(pin: u32, high: bool) -> bool = "bw_write"
+    fn adc(pin: u32) -> i32 = "bw_adc"
+    fn adc_mv(pin: u32) -> i32 = "bw_adc_mv"
+    fn touch(pin: u32) -> i32 = "bw_touch"
+    fn pwm(pin: u32, hz: u32, duty: u32) -> bool = "bw_pwm"
+    fn pwm_stop(pin: u32) -> bool = "bw_pwm_stop"
+    fn pixel(pin: u32, red: u32, green: u32, blue: u32) -> bool = "bw_pixel"
+    fn pulse_us(pin: u32, high: bool, timeout_us: u32) -> u32 = "bw_pulse_us"
+
+    // Buses
+    fn i2c_begin(sda: u32, scl: u32, hz: u32) -> bool = "bw_i2c_begin"
+    fn i2c_probe(address: u32) -> bool = "bw_i2c_probe"
+    fn i2c_write(address: u32, data: [u8]) -> i32 = "bw_i2c_write"
+    fn i2c_read(address: u32, mut data: [u8]) -> i32 = "bw_i2c_read"
+    fn spi_begin(sck: u32, miso: u32, mosi: u32, cs: u32) -> bool = "bw_spi_begin"
+    fn spi_transfer(hz: u32, mode: u32, mut data: [u8]) -> bool = "bw_spi_transfer"
+    fn uart_begin(rx: u32, tx: u32, baud: u32) -> bool = "bw_uart_begin"
+    fn uart_write(data: [u8]) -> i32 = "bw_uart_write"
+    fn uart_read() -> i32 = "bw_uart_read"
+    fn i2s_begin(bclk: u32, ws: u32, dout: u32, din: u32, rate: u32) -> bool = "bw_i2s_begin"
+    fn i2s_write(data: [u8]) -> i32 = "bw_i2s_write"
+    fn i2s_read(mut data: [u8]) -> i32 = "bw_i2s_read"
+
+    // Volatile slots and flash-backed settings
+    fn get(slot: u32) -> i32 = "bw_get"
+    fn set(slot: u32, value: i32) -> bool = "bw_set"
+    fn save(key: [u8], value: i32) -> bool = "bw_save"
+    fn load(key: [u8], fallback: i32) -> i32 = "bw_load"
+    fn remove(key: [u8]) -> bool = "bw_remove"
+
+    // Wi-Fi station, access point and local sockets
+    fn wifi_mode() -> i32 = "bw_wifi_mode"
+    fn wifi_scan() -> i32 = "bw_wifi_scan"
+    fn wifi_connect(ssid: [u8], password: [u8]) -> bool = "bw_wifi_connect"
+    fn wifi_connected() -> bool = "bw_wifi_connected"
+    fn wifi_rssi() -> i32 = "bw_wifi_rssi"
+    fn wifi_ip(mut data: [u8]) -> bool = "bw_wifi_ip"
+    fn wifi_ap(ssid: [u8], password: [u8]) -> bool = "bw_wifi_ap"
+    fn wifi_off() -> bool = "bw_wifi_off"
+    fn udp_begin(port: u32) -> bool = "bw_udp_begin"
+    fn udp_send(host: [u8], port: u32, data: [u8]) -> bool = "bw_udp_send"
+    fn udp_read(mut data: [u8]) -> i32 = "bw_udp_read"
+
+    // Bluetooth LE
+    fn ble_begin(name: [u8]) -> bool = "bw_ble_begin"
+    fn ble_advertise(enabled: bool) -> bool = "bw_ble_advertise"
+    fn ble_advertising() -> bool = "bw_ble_advertising"
+    fn ble_connected() -> bool = "bw_ble_connected"
+    fn ble_notify(data: [u8]) -> bool = "bw_ble_notify"
+    fn ble_read(mut data: [u8]) -> i32 = "bw_ble_read"
+    fn ble_off() = "bw_ble_off"
+
+    // SDMMC, TWAI (classic CAN), pulse counter and RMT
+    fn sd_begin(clk: u32, cmd: u32, data0: u32) -> bool = "bw_sd_begin"
+    fn sd_append(name: [u8], data: [u8]) -> i32 = "bw_sd_append"
+    fn sd_read(name: [u8], offset: u32, mut data: [u8]) -> i32 = "bw_sd_read"
+    fn sd_end() = "bw_sd_end"
+    fn can_begin(tx: u32, rx: u32, kbps: u32) -> bool = "bw_can_begin"
+    fn can_send(id: u32, data: [u8]) -> bool = "bw_can_send"
+    fn can_receive(mut frame: [u8]) -> i32 = "bw_can_receive"
+    fn can_end() = "bw_can_end"
+    fn counter_begin(pin: u32) -> bool = "bw_counter_begin"
+    fn counter_read() -> i32 = "bw_counter_read"
+    fn counter_clear() -> bool = "bw_counter_clear"
+    fn counter_end() = "bw_counter_end"
+    fn rmt_send(pin: u32, pulses: [u8]) -> bool = "bw_rmt_send"
+}

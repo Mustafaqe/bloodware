@@ -1,0 +1,113 @@
+[
+  {
+    "label": "Bloodware • Doctor",
+    "command": "./bw",
+    "args": [
+      "doctor"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Check",
+    "command": "./bw",
+    "args": [
+      "check"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Test",
+    "command": "./bw",
+    "args": [
+      "test"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Build",
+    "command": "./bw",
+    "args": [
+      "build"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Flash current app",
+    "command": "./bw",
+    "args": [
+      "flash"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Monitor USB",
+    "command": "./bw",
+    "args": [
+      "monitor"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Back up 16 MiB flash",
+    "command": "./bw",
+    "args": [
+      "backup"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Build radio demo",
+    "command": "./bw",
+    "args": [
+      "build",
+      "radios"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Flash radio demo",
+    "command": "./bw",
+    "args": [
+      "flash",
+      "radios"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Flash diagnostics",
+    "command": "./bw",
+    "args": [
+      "flash",
+      "diagnostics"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Flash and monitor current app",
+    "command": "./bw",
+    "args": [
+      "run"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Bloodware • Flash and verify self-test",
+    "command": "./bw",
+    "args": [
+      "selftest"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  }
+]

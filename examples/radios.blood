@@ -1,0 +1,22 @@
+// One passive Wi-Fi survey, then advertise a BLE text characteristic.
+pub fn setup() needs { Board } {
+    Board.info()
+    Board.number("Wi-Fi networks", Board.wifi_scan())
+    if Board.wifi_off() { Board.log("Wi-Fi off") }
+    if Board.ble_begin("Bloodware") && Board.ble_advertise(true) {
+        Board.log("BLE advertising")
+    } else {
+        Board.log("BLE failed")
+    }
+}
+
+pub fn tick(ms: u32) needs { Board } {
+    let green: u32 = if ms % 1000 < 500 { 32 } else { 0 }
+    Board.rgb(0, green, 0)
+    if Board.every(0, 2000) {
+        Board.log("Bloodware alive")
+        if Board.ble_connected() {
+            if Board.ble_notify("hello from Blood") { Board.log("BLE sent") }
+        }
+    }
+}

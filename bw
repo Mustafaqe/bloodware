@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Bloodware project commands for ESP32-S3 N16R8."""
+import argparse
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+BUILD = ROOT / ".build"
+APP = ROOT / "app"
+ARDUINO = BUILD / "arduino"
+WABT = BUILD / "wabt-1.0.42"
+ARCHIVE = "https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42-linux-x64.tar.gz"
+DIGEST = "84895407a6bbb80e918f33b16b2fb2206021c150b6bc9ff6f761263a745ab131"
+FQBN = "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB"
+os.environ["PATH"] = str(Path.home() / ".blood/bin") + os.pathsep + os.environ["PATH"]
+
+
+def run(*args, cwd=ROOT, **env):
+    subprocess.run(args, cwd=cwd, check=True, env={**os.environ, **env})
+
+
+def device_python():
+    options = [os.getenv("BW_PYTHON"), sys.executable]
+    local = ROOT / ".venv/bin/python"
+    if local.exists():
+        options.insert(1, local)
+    options += sorted(Path.home().glob(".espressif/python_env/*/bin/python"), reverse=True)
+    for path in filter(None, options):
+        if shutil.which(str(path)) and subprocess.run([path, "-c", "import esptool; assert esptool.__version__.startswith('5.')"],
+                          stderr=subprocess.DEVNULL).returncode == 0:
+            return path
+    sys.exit("Install esptool 5.x or set BW_PYTHON to an ESP-IDF Python executable.")
+
+
+def port():
+    if os.getenv("BW_PORT"):
+        return os.environ["BW_PORT"]
+    ports = list(Path("/dev/serial/by-id").glob("usb-Espressif_USB_JTAG_serial_debug_unit_*"))
+    if len(ports) != 1:
+        sys.exit("Connect one ESP32-S3 or set BW_PORT to its serial port.")
+    return ports[0]
+
+
+def wabt():
+    if not (WABT / "bin/wasm2c").exists():
+        archive = BUILD / "wabt.tar.gz"
+        if not archive.exists() or hashlib.sha256(archive.read_bytes()).hexdigest() != DIGEST:
+            run("curl", "-fLsS", ARCHIVE, "-o", archive)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != DIGEST:
+            sys.exit("WABT checksum mismatch")
+        run("tar", "-xzf", archive, "-C", BUILD)
+
+
+def module(example):
+    # Keep Wasm-only linker flags out of the package used for host tests.
+    stage = BUILD / "src"
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir()
+    for source in APP.glob("*.blood"):
+        if example and source.name not in ("board.blood", "entry.blood", "package.blood"):
+            continue
+        shutil.copy(source, stage)
+    if example:
+        shutil.copy(ROOT / "examples" / (example + ".blood"), stage / "main.blood")
+    manifest = stage / "package.blood"
+    pinned = re.search(r'toolchain: "[^"]+"', (ROOT / "workspace.blood").read_text()).group()
+    source = manifest.read_text().replace("Package {", "Package {\n    " + pinned, 1)
+    manifest.write_text(source.replace("ffi: Ffi {", 'ffi: Ffi {\n        common: Link { ld_flags: ["--allow-undefined"] }'))
+    if example:
+        run("blood", "check", cwd=stage)
+        run("blood", "lint", cwd=stage)
+    wasm = BUILD / "app.wasm"
+    run("blood", "build", "bloodware", "--target", "wasm32-unknown-unknown",
+        "--emit", "cdylib", "-o", wasm, cwd=stage, BLOOD_CPU="-mno-simd128")
+    return wasm
+
+
+def build(example):
+    if not example:
+        run("blood", "check", cwd=APP)
+        run("blood", "lint", cwd=APP)
+    wasm = module(example)
+    wabt()
+    sketch = BUILD / "firmware"
+    if sketch.exists():
+        shutil.rmtree(sketch)
+    sketch.mkdir()
+    run(WABT / "bin/wasm2c", wasm, "-o", sketch / "app.c")
+    imports = set(re.findall(r"/\* import: 'env' '(\w+)'", (sketch / "app.h").read_text()))
+    sources = ROOT / "firmware"
+    for filename in ["firmware.ino", "bridge.h", "partitions.csv"]:
+        shutil.copy(sources / filename, sketch)
+    for source in sorted(sources.glob("*.cpp")):
+        functions = set(re.findall(r"w2c_env_(bw_\w+)\(", source.read_text()))
+        if functions & imports:
+            shutil.copy(source, sketch)
+            imports -= functions
+    if imports:
+        sys.exit(f"No native driver for {sorted(imports)}")
+    runtime = WABT / "share/wabt/wasm2c"
+    for path in [WABT / "include/wasm-rt.h", runtime / "wasm-rt-impl.h",
+                 runtime / "wasm-rt-mem-impl.c", *runtime.glob("*.inc")]:
+        shutil.copy(path, sketch)
+    # ESP-IDF lacks siglongjmp. Fail closed on an invalid Wasm access.
+    impl = (runtime / "wasm-rt-impl.c").read_text()
+    (sketch / "wasm-rt-impl.c").write_text(
+        "#define WASM_RT_TRAP_HANDLER bw_trap\n" + impl +
+        "\nvoid bw_trap(wasm_rt_trap_t code) { (void)code; abort(); }\n")
+    run("arduino-cli", "compile", "--jobs", os.getenv("BW_JOBS", "6"),
+        "--build-path", ARDUINO, "--fqbn", FQBN, sketch)
+    image = ARDUINO / "firmware.ino.bin"
+    if image.stat().st_size > 3 * 1048576:
+        sys.exit("Firmware exceeds 3 MiB")
+    print(f"{image} ({image.stat().st_size:,} bytes)")
+
+
+def main():
+    examples = sorted(p.stem for p in (ROOT / "examples").glob("*.blood"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["doctor", "test", "check", "build", "flash", "run", "selftest", "monitor", "backup", "examples"])
+    parser.add_argument("example", nargs="?", choices=examples, help="Use an example instead of app/main.blood")
+    parser.add_argument("--expand", type=Path, metavar="BACKUP", help="Allow overwriting model data when expanding to 3 MiB")
+    args = parser.parse_args()
+    if args.expand and args.command != "flash":
+        parser.error("--expand requires flash")
+    if args.example and args.command not in ("build", "flash", "run"):
+        parser.error("Select examples with build, flash or run")
+    BUILD.mkdir(exist_ok=True)
+    lock = (BUILD / "busy.lock").open("a")
+    if args.command not in ("examples", "doctor"):
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("Another Bloodware task is running. Stop the monitor or wait for the build.")
+    if args.command == "examples":
+        print(*examples, sep="\n")
+    elif args.command == "doctor":
+        for exe in ["blood", "clang", "wasm-ld", "node", "arduino-cli", "curl", "tar"]:
+            print(exe, shutil.which(exe) or "MISSING")
+        run("blood", "--version", cwd=APP)
+        run("arduino-cli", "core", "list")
+        print("esptool Python", device_python())
+    elif args.command == "backup":
+        run(device_python(), "tools/backup.py", port())
+    elif args.command == "monitor":
+        run("arduino-cli", "monitor", "-p", port(), "--config", "baudrate=115200")
+    elif args.command in ("test", "check"):
+        if args.command == "test":
+            run("blood", "test", cwd=APP)
+            run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
+            for example in examples:
+                run("node", "tests/simulate.mjs", module(example), example)
+        run("blood", "check", cwd=APP)
+        run("blood", "lint", cwd=APP)
+        module(None)
+    else:
+        build("selftest" if args.command == "selftest" else args.example)
+        if args.command in ("flash", "selftest", "run"):
+            serial = port()
+            python = device_python()
+            extra = [args.expand.resolve()] if args.expand else []
+            run(python, "tools/device.py", serial, ARDUINO, *extra)
+            if args.command == "selftest":
+                run(python, "tools/selftest.py", serial)
+            elif args.command == "run":
+                run("arduino-cli", "monitor", "-p", serial, "--config", "baudrate=115200")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        sys.exit(exc.returncode)
+    except (FileNotFoundError, KeyboardInterrupt) as exc:
+        sys.exit(str(exc) or "Interrupted")

@@ -1,0 +1,14 @@
+// Connect an I2C device on SDA 8, SCL 9 before running.
+pub fn setup() needs { Board } {
+    if Board.i2c_begin(8, 9, 100000) {
+        for address in 8..120 {
+            if Board.i2c_probe(address.to_u32()) {
+                Board.number("I2C device (decimal)", address.to_i32())
+            }
+        }
+    }
+}
+
+pub fn tick(_ms: u32) needs { Board } {
+    if Board.every(0, 5000) { Board.log("I2C scan complete") }
+}

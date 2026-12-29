@@ -1,0 +1,15 @@
+.build/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.wasm
+.env
+.env.*
+secrets.*
+*.local.*
+.venv/
+*.partial
+*.bin.sha256
+*.log
+editors/zed/grammars/

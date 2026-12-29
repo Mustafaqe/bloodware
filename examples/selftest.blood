@@ -1,0 +1,33 @@
+// No external wiring, credentials or peer device needed.
+pub fn setup() needs { Board } {
+    Board.delay_ms(1000)
+    Board.info()
+    if Board.psram_free() > 0 && Board.flash_size() == 16777216 {
+        Board.log("PASS memory")
+    }
+    if Board.input(0, true) && Board.read(0) >= 0 && !Board.write(19, true) {
+        Board.log("PASS input and USB guard")
+    }
+    if Board.set(7, 101) && Board.get(7) == 101 { Board.log("PASS RAM") }
+    if Board.save("bw_test", 314) && Board.load("bw_test", 0) == 314 && Board.remove("bw_test") {
+        Board.log("PASS NVS")
+    }
+    let found = Board.wifi_scan()
+    Board.number("Wi-Fi count", found)
+    if found >= 0 && Board.wifi_mode() == 1 { Board.log("PASS Wi-Fi station") }
+    if Board.ble_begin("Bloodware") && Board.ble_advertise(true) {
+        Board.delay_ms(500)
+        if Board.ble_advertising() && Board.wifi_mode() == 1 {
+            Board.log("PASS concurrent BLE advertising and Wi-Fi")
+        }
+        if Board.ble_advertise(false) { Board.log("PASS BLE stop") }
+        Board.ble_off()
+    }
+    if Board.wifi_off() && Board.wifi_mode() == 0 { Board.log("PASS Wi-Fi off") }
+    Board.log("Self-test complete")
+}
+
+pub fn tick(ms: u32) needs { Board } {
+    if ms % 1000 < 500 { Board.rgb(0, 32, 0) } else { Board.rgb(0, 0, 0) }
+    if Board.every(0, 1000) { Board.number("Temperature mC", Board.temperature_mc()) }
+}

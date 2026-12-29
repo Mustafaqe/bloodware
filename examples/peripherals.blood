@@ -1,0 +1,18 @@
+// Pin validation demo. These calls all use a reserved USB pin, so no
+// external device is required and no valid bus is started.
+pub fn setup() needs { Board } {
+    if Board.i2c_begin(19, 9, 100000) { Board.log("unexpected I2C") }
+    if Board.spi_begin(19, 13, 11, 10) { Board.log("unexpected SPI") }
+    if Board.uart_begin(19, 17, 115200) { Board.log("unexpected UART") }
+    if Board.i2s_begin(19, 5, 6, 7, 44100) { Board.log("unexpected I2S") }
+    if Board.sd_begin(19, 5, 6) { Board.log("unexpected SD") }
+    if Board.can_begin(19, 5, 500) { Board.log("unexpected CAN") }
+    if Board.counter_begin(19) { Board.log("unexpected PCNT") }
+    if Board.rmt_send(19, [10, 10]) { Board.log("unexpected RMT") }
+    if Board.pwm(19, 1000, 128) { Board.log("unexpected PWM") }
+    Board.log("Pin validation complete")
+}
+
+pub fn tick(ms: u32) needs { Board } {
+    if ms % 1000 < 500 { Board.rgb(0, 32, 0) } else { Board.rgb(0, 0, 0) }
+}
